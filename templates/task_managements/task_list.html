@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Список задач</h2>
+    <a href="{% url 'task_create' %}" class="btn btn-primary btn-lg">+ Новая задача</a>
+</div>
+
+<div class="row">
+    {% for task in tasks %}
+    <div class="col-md-6 col-lg-4 mb-3">
+        <!-- Карточка задачи. Если просрочена - красная рамка -->
+        <div class="card h-100 shadow-sm {% if task.is_overdue %}border-danger{% endif %}">
+            
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title mb-0 {% if task.completed %}text-muted text-decoration-line-through{% endif %}">
+                        {{ task.title }}
+                    </h5>
+                    
+                    <!-- Цветовые метки приоритета с текстом -->
+                    {% if task.priority == 'high' %}
+                        <span class="badge badge-danger">Высокий</span>
+                    {% elif task.priority == 'normal' %}
+                        <span class="badge badge-primary">Обычный</span>
+                    {% else %}
+                        <span class="badge badge-info">Низкий</span>
+                    {% endif %}
+                </div>
+
+                <p class="card-text text-muted small mb-2">
+                    {{ task.description|truncatechars:80|default:"Нет описания" }}
+                </p>
+
+                <!-- Срок выполнения -->
+                {% if task.due_date %}
+                    <p class="card-text small mb-2 {% if task.is_overdue %}text-danger font-weight-bold{% endif %}">
+                        <strong>Срок:</strong> {{ task.due_date|date:"d.m.Y H:i" }}
+                        {% if task.is_overdue %} (Просрочено!) {% endif %}
+                    </p>
+                {% else %}
+                    <p class="card-text small text-muted mb-2">Без срока</p>
+                {% endif %}
+
+                <!-- Статус -->
+                <p class="mb-0">
+                    {% if task.completed %}
+                        <span class="badge badge-success">✓ Выполнено</span>
+                    {% else %}
+                        <span class="badge badge-secondary">В процессе</span>
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Кнопки действий -->
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="{% url 'task_edit' task.id %}" class="btn btn-sm btn-outline-secondary">Ред.</a>
+                    <a href="{% url 'task_delete' task.id %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+                </div>
+                <form action="{% url 'task_toggle' task.id %}" method="post" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm {% if task.completed %}btn-outline-warning{% else %}btn-outline-success{% endif %}">
+                        {% if task.completed %}Вернуть{% else %}Сделать{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">У вас пока нет задач. Создайте первую!</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock content %}

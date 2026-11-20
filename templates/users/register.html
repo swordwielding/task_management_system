@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load bootstrap4 %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4 mt-5">
+        <div class="card shadow">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">Регистрация</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    <button type="submit" class="btn btn-success btn-block mt-3">Создать аккаунт</button>
+                </form>
+            </div>
+            <div class="card-footer bg-white text-center">
+                <small>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
