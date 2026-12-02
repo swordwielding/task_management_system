@@ -27,7 +27,8 @@ services:
           --workers 1 \
           --threads 4 \
           --timeout 60
-      ports:
+    # ВНИМАНИЕ: ports, volumes и healthcheck должны быть на уровне build и command!
+    ports:
       # Опубликовать порт контейнера; адрес и внешний порт берутся из .env.
       - "${APP_BIND_IP:-127.0.0.1}:${APP_PORT:-8000}:8000"
     volumes:
@@ -43,4 +44,4 @@ services:
 
 volumes:
   # Именованный том не удаляется при обычном пересоздании контейнера.
-  learning_log_data:
+  task_manager_data:
